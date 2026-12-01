@@ -1,0 +1,275 @@
+# SARNIÇ S1 (SRN-S1) — Loop Hydraulics & Thermal Budget Draft Inputs
+# Part of Issue #5. Proposed `loop:` block for `spec/params.yaml` (not yet merged).
+# Schema matches `spec/params.yaml`: every parameter carries `value`, `unit`, and `source`.
+
+loop:
+  # ---------------------------------------------------------------------------
+  # 1. Thermal / Heat Load Budget
+  # ---------------------------------------------------------------------------
+  heat_load:
+    gpu_tgp_w:
+      value: 250.0
+      unit: W
+      source: "NVIDIA GeForce RTX 5070 FE official spec (https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/)"
+    cpu_sustained_w:
+      value: 170.0
+      unit: W
+      source: "decision (#1/#5): 120-170 W TDP class (Ryzen 7 9800X3D stock 162 W PPT; Ryzen 9 9950X/9950X3D or Core Ultra 265K/285K clamped to 170 W sustained)"
+    design_total_w:
+      value: 420.0
+      unit: W
+      source: "decision (#1/#5): 250 W GPU + 170 W CPU simultaneous sustained workstation worst-case"
+    pump_heat_quiet_w:
+      value: 10.0
+      unit: W
+      source: "estimate: ~70% of ~14 W electrical draw dumped into coolant at 3000 RPM DDC operation"
+    typical_cad_w:
+      value: 200.0
+      unit: W
+      source: "estimate: typical Siemens NX / SolidWorks modeling load (~120 W GPU + ~80 W CPU)"
+    ambient_c:
+      value: 25.0
+      unit: degC
+      source: "standard indoor workstation design ambient"
+    max_coolant_c:
+      value: 50.0
+      unit: degC
+      source: "decision: 10 degC safety margin below Laing/Xylem DDC 60 degC max liquid temp and cast PMMA thermal limit"
+    target_dt_original_c:
+      value: 10.0
+      unit: degC
+      source: "Issue #5 initial aspirational target (evaluated critically in docs/thermal.md)"
+    target_dt_revised_420w_c:
+      value: 20.0
+      unit: degC
+      source: "recommended revised target at 420 W sustained (coolant <= 45 degC at 25 degC ambient)"
+
+  # ---------------------------------------------------------------------------
+  # 2. Coolant Properties (Distilled Water + Biocide/Inhibitor at 35 degC)
+  # ---------------------------------------------------------------------------
+  coolant:
+    density_kg_m3:
+      value: 994.0
+      unit: kg/m^3
+      source: "NIST/IAPWS-95 water properties at 35 degC"
+    viscosity_pa_s:
+      value: 0.000720
+      unit: Pa*s
+      source: "NIST/IAPWS-95 dynamic viscosity of water at 35 degC"
+    specific_heat_j_kgk:
+      value: 4178.0
+      unit: J/(kg*K)
+      source: "NIST/IAPWS-95 isobaric specific heat of water at 35 degC"
+
+  # ---------------------------------------------------------------------------
+  # 3. Radiator — Alphacool NexXxoS ST30 Full Copper 280mm
+  # ---------------------------------------------------------------------------
+  radiator:
+    model:
+      value: "Alphacool NexXxoS ST30 Full Copper 280mm (Art. 14197 / V.2 14348)"
+      unit: text
+      source: "decision (CLAUDE.md, 2026-12-01)"
+    core_thickness_mm:
+      value: 30.0
+      unit: mm
+      source: "Alphacool official datasheet (https://shop.alphacool.com/)"
+    fin_density_fpi:
+      value: 16.0
+      unit: FPI
+      source: "Alphacool official datasheet (16 FPI, 14 copper channels)"
+    # Published push-only open-bench dissipation (W per 10 K coolant-to-air dT)
+    # Derived from ExtremeRigs / Martin's Liquid Lab ST30 360mm data scaled to 280mm
+    # (core area ratio 392/432 = 0.9074, 2x140mm high-SP fans e.g. Noctua NF-A14 / Arctic P14)
+    # and cross-checked with NTU-effectiveness air-side heat transfer model.
+    thermal_curve_rpm:
+      value: [600, 800, 1000, 1200, 1500, 1800, 2000]
+      unit: RPM
+      source: "2x 140x25 mm high-static-pressure radiator fan sweep"
+    thermal_curve_w_per_10k:
+      value: [125.0, 155.0, 182.0, 206.0, 238.0, 266.0, 282.0]
+      unit: W/10K
+      source: "ST30 280mm push-only open-bench estimate (ExtremeRigs/MLL ST30 scaling + NTU cross-check)"
+    # Estimated acoustic output (2x 140mm fans on 16 FPI radiator at 1 m, free field)
+    fan_noise_dba:
+      value: [17.0, 19.5, 23.0, 28.0, 35.0, 41.0, 44.5]
+      unit: dBA
+      source: "Noctua NF-A14 / Arctic P14 radiator noise benchmarks (HWCooling / IgorsLab / Cybenetics)"
+    # Case side-shell perforation Open-Area Ratio (OAR) airflow derating factors
+    # (effective heat dissipation multiplier relative to open-bench 100% OAR)
+    oar_derating:
+      open_bench_100pct:
+        value: 1.00
+        unit: ratio
+        source: "reference unobstructed open test bench"
+      mesh_60pct:
+        value: 0.93
+        unit: ratio
+        source: "estimated airflow/thermal derating for >=60% OAR hex/obround perforation (recommended for Tonoz #6)"
+      perf_45pct:
+        value: 0.84
+        unit: ratio
+        source: "estimated airflow/thermal derating for 45% OAR standard round-hole perforation"
+      restricted_35pct:
+        value: 0.72
+        unit: ratio
+        source: "estimated airflow/thermal derating for 35% OAR restrictive panel (unacceptable)"
+    # Hydraulic restriction: dP(Q) = a*Q^2 + b*Q (Q in L/min, dP in kPa)
+    # 0.20 PSI (1.38 kPa) at 1.0 GPM (3.785 L/min) — low-restriction parallel 14-tube core
+    dp_quad_a:
+      value: 0.0819
+      unit: kPa/(L/min)^2
+      source: "Alphacool NexXxoS ST30 restriction (~0.20 PSI at 1.0 GPM, MLL/ExtremeRigs)"
+    dp_lin_b:
+      value: 0.0546
+      unit: kPa/(L/min)
+      source: "Alphacool NexXxoS ST30 linear laminar/transitional term"
+
+  # ---------------------------------------------------------------------------
+  # 4. Pump — Laing / Xylem DDC 4.2 PWM (20 W class, aftermarket G1/4 volute)
+  # ---------------------------------------------------------------------------
+  pump:
+    model:
+      value: "Laing / Xylem DDC 4.2 PWM (18-20 W, integrated G1/4 volute in Hazne)"
+      unit: text
+      source: "decision (#1): commercial DDC mounted to Hazne distro plate"
+    max_rpm:
+      value: 4500.0
+      unit: RPM
+      source: "EK-Loop DDC 4.2 PWM / Xylem DDC 3.2 PWM official spec (https://www.ekwb.com/shop/ek-loop-ddc-4-2-pwm-motor)"
+    quiet_rpm:
+      value: 3000.0
+      unit: RPM
+      source: "decision (#5): quiet continuous operating speed (66.7% of max RPM)"
+    ultra_quiet_rpm:
+      value: 2500.0
+      unit: RPM
+      source: "sensitivity check: ultra-quiet operating speed (55.6% of max RPM)"
+    # Digitised 100% (4500 RPM) H-Q curve with G1/4 volute top (5.2 m H2O shutoff, 1000 L/h free flow)
+    hq_curve_flow_lpm:
+      value: [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.67]
+      unit: L/min
+      source: "Xylem/EK DDC 4.2 PWM (5.2 m H2O, 1000 L/h) & MLL DDC 3.2 aftermarket top curve"
+    hq_curve_head_kpa:
+      value: [51.0, 48.5, 44.0, 38.0, 30.5, 22.0, 13.5, 6.0, 0.0]
+      unit: kPa
+      source: "Xylem/EK DDC 4.2 PWM (5.2 m H2O = 51.0 kPa shutoff) & MLL DDC 3.2 aftermarket top curve"
+    target_min_flow_lpm:
+      value: 1.9
+      unit: L/min
+      source: "Issue #5 requirement (>= 1.9 L/min = 0.50 GPM)"
+
+  # ---------------------------------------------------------------------------
+  # 5. Hydraulic Resistance Chain (Nominal Estimates)
+  # ---------------------------------------------------------------------------
+  hydraulics:
+    # Sütun CPU block (#8) — representative microfin + jet-plate block (~0.85 PSI = 5.86 kPa at 1.0 GPM)
+    sutun_nominal:
+      dp_quad_a:
+        value: 0.3272
+        unit: kPa/(L/min)^2
+        source: "representative CPU block (Heatkiller IV Pro / EK Velocity2 class: 0.85 PSI at 1.0 GPM, TPU/ExtremeRigs)"
+      dp_lin_b:
+        value: 0.3096
+        unit: kPa/(L/min)
+        source: "representative microfin laminar term (20% linear share at 1.0 GPM)"
+
+    # Kemer GPU block (#10) — representative 1-slot full-cover block (~0.75 PSI = 5.17 kPa at 1.0 GPM)
+    kemer_nominal:
+      dp_quad_a:
+        value: 0.2887
+        unit: kPa/(L/min)^2
+        source: "representative full-cover GPU block (Heatkiller V / EK Vector2 class: 0.75 PSI at 1.0 GPM, TPU)"
+      dp_lin_b:
+        value: 0.2732
+        unit: kPa/(L/min)
+        source: "representative microfin laminar term (20% linear share at 1.0 GPM)"
+
+    # Hazne distro plate channels (#7) — Darcy-Weisbach + minor losses
+    hazne_channels:
+      length_m:
+        value: 0.45
+        unit: m
+        source: "placeholder total milled channel run inside front-edge Hazne distro plate"
+      width_mm:
+        value: 10.0
+        unit: mm
+        source: "recommended minimum channel width for #7 Hazne"
+      depth_mm:
+        value: 8.0
+        unit: mm
+        source: "recommended minimum channel depth for #7 Hazne (A = 80 mm^2, Dh = 8.89 mm)"
+      n_90deg_bends:
+        value: 6
+        unit: count
+        source: "placeholder count of internal 90-degree milled turns in Hazne"
+      k_per_bend:
+        value: 0.55
+        unit: dimensionless
+        source: "filleted internal 90-degree turn (R >= 5 mm; sharp square turn would be ~1.2)"
+      n_port_transitions:
+        value: 4
+        unit: count
+        source: "inlet/outlet G1/4 port transitions into/out of distro channels"
+      k_per_port:
+        value: 0.50
+        unit: dimensionless
+        source: "sudden contraction/expansion loss coefficient at G1/4 port"
+
+    # Fittings (target 4 hoses => 8 G1/4 fittings)
+    fittings:
+      bore_id_mm:
+        value: 9.0
+        unit: mm
+        source: "typical G1/4 compression / rotary fitting internal bore diameter"
+      n_straight:
+        value: 4
+        unit: count
+        source: "4 straight G1/4 compression fittings (for 2-4 hose distro architecture)"
+      k_straight:
+        value: 0.35
+        unit: dimensionless
+        source: "minor loss coefficient for straight G1/4 compression fitting (MLL)"
+      n_rotary_90:
+        value: 4
+        unit: count
+        source: "4 rotary 90-degree G1/4 fittings (~0.065 PSI each at 1.0 GPM)"
+      k_rotary_90:
+        value: 1.20
+        unit: dimensionless
+        source: "minor loss coefficient for compact 90-degree rotary G1/4 elbow (MLL)"
+
+    # EPDM Tubing (16/10 mm or 13/10 mm)
+    tubing:
+      id_mm:
+        value: 10.0
+        unit: mm
+        source: "standard 16/10 mm or 13/10 mm EPDM tubing (10 mm ID)"
+      length_m:
+        value: 0.70
+        unit: m
+        source: "placeholder total hose length across 4 short ITX runs"
+      roughness_mm:
+        value: 0.005
+        unit: mm
+        source: "smooth extruded EPDM inner wall roughness"
+
+  # ---------------------------------------------------------------------------
+  # 6. Binding Design dP Budgets (Acceptance Criteria for #7, #8, #10)
+  # ---------------------------------------------------------------------------
+  dp_budgets:
+    reference_flow_lpm:
+      value: 2.0
+      unit: L/min
+      source: "decision (#5): standardized bench acceptance flow rate (just above 1.9 L/min minimum)"
+    sutun_max_dp_kpa:
+      value: 2.5
+      unit: kPa
+      source: "binding budget for #8 Sütun CPU block at 2.0 L/min (~7.5 kPa / 1.09 PSI at 1.0 GPM)"
+    kemer_max_dp_kpa:
+      value: 2.2
+      unit: kPa
+      source: "binding budget for #10 Kemer GPU block at 2.0 L/min (~6.5 kPa / 0.94 PSI at 1.0 GPM)"
+    hazne_max_dp_kpa:
+      value: 1.5
+      unit: kPa
+      source: "binding budget for #7 Hazne distro channels at 2.0 L/min (~4.5 kPa / 0.65 PSI at 1.0 GPM)"
