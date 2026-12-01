@@ -1,5 +1,5 @@
-# SARNIÇ S1 (SRN-S1) — Loop Hydraulics & Thermal Budget Draft Inputs
-# Part of Issue #5. Proposed `loop:` block for `spec/params.yaml` (not yet merged).
+# SARNIÇ S1 (SRN-S1) — Loop Hydraulics & Thermal Budget Final Inputs
+# Finalized for Issue #5 against #4 Skeleton Assembly (SRN-S1-ASM-000_skeleton.prt).
 # Schema matches `spec/params.yaml`: every parameter carries `value`, `unit`, and `source`.
 
 loop:
@@ -215,7 +215,7 @@ loop:
         unit: dimensionless
         source: "sudden contraction/expansion loss coefficient at G1/4 port"
 
-    # Fittings (target 4 hoses => 8 G1/4 fittings)
+    # Fittings (verified against #4 skeleton: 6 hose runs across Hazne/Kemer/Sütun/Rad => 10 G1/4 fittings)
     fittings:
       bore_id_mm:
         value: 9.0
@@ -224,30 +224,30 @@ loop:
       n_straight:
         value: 4
         unit: count
-        source: "4 straight G1/4 compression fittings (for 2-4 hose distro architecture)"
+        source: "4 straight G1/4 compression fittings (Hazne Chamber-B/Rad straight jumpers, #4 skeleton)"
       k_straight:
         value: 0.35
         unit: dimensionless
         source: "minor loss coefficient for straight G1/4 compression fitting (MLL)"
       n_rotary_90:
-        value: 4
+        value: 6
         unit: count
-        source: "4 rotary 90-degree G1/4 fittings (~0.065 PSI each at 1.0 GPM)"
+        source: "6 rotary 90-degree G1/4 fittings across Hazne/Kemer/Sütun/Rad (#4 skeleton; ~0.065 PSI each at 1.0 GPM)"
       k_rotary_90:
         value: 1.20
         unit: dimensionless
         source: "minor loss coefficient for compact 90-degree rotary G1/4 elbow (MLL)"
 
-    # EPDM Tubing (16/10 mm or 13/10 mm)
+    # EPDM Tubing (13/10 mm EPDM locked in #4 skeleton)
     tubing:
       id_mm:
         value: 10.0
         unit: mm
-        source: "standard 16/10 mm or 13/10 mm EPDM tubing (10 mm ID)"
+        source: "spec/params.yaml clearance.hose_id: 13/10 mm EPDM tubing (10 mm ID)"
       length_m:
-        value: 0.70
+        value: 0.85
         unit: m
-        source: "placeholder total hose length across 4 short ITX runs"
+        source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): 6 runs = 2x105 mm Kemer + 265 mm + 285 mm Sütun + 2x38 mm Rad jumpers = 836 mm (~0.85 m)"
       roughness_mm:
         value: 0.005
         unit: mm

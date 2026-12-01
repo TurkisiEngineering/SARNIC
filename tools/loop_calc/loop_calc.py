@@ -33,12 +33,51 @@ def val(node: Any) -> Any:
 
 
 def load_loop_params(yaml_path: Path) -> dict[str, Any]:
-    """Load the `loop:` section from inputs_draft.yaml or spec/params.yaml."""
+    """Load the `loop:` section from inputs_draft.yaml or spec/params.yaml.
+
+    When passed `spec/params.yaml` (which stores scalar targets/budgets rather than
+    full curve tables), loads the model curves from sibling `inputs_draft.yaml` and
+    overrides every matching scalar parameter from `spec/params.yaml`.
+    """
     with yaml_path.open("r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
     if "loop" not in data:
         raise KeyError(f"Expected top-level 'loop:' key in {yaml_path}")
-    return data["loop"]
+    loop = data["loop"]
+
+    # Full model config (inputs_draft.yaml) already has coolant + heat_load + dp_budgets
+    if "coolant" in loop and "heat_load" in loop and "dp_budgets" in loop:
+        return loop
+
+    # Otherwise overlay spec/params.yaml scalars onto the sibling model-curve baseline
+    baseline_path = Path(__file__).resolve().parent / "inputs_draft.yaml"
+    with baseline_path.open("r", encoding="utf-8") as f:
+        base = yaml.safe_load(f)["loop"]
+
+    if "design_heat_total" in loop:
+        base["heat_load"]["design_total_w"] = loop["design_heat_total"]
+    if "design_heat_gpu" in loop:
+        base["heat_load"]["gpu_tgp_w"] = loop["design_heat_gpu"]
+    if "design_heat_cpu" in loop:
+        base["heat_load"]["cpu_sustained_w"] = loop["design_heat_cpu"]
+    if "flow_target_min" in loop:
+        base["pump"]["target_min_flow_lpm"] = loop["flow_target_min"]
+    if "delta_t_coolant_ambient_max" in loop:
+        base["heat_load"]["target_dt_revised_420w_c"] = loop["delta_t_coolant_ambient_max"]
+
+    hyd = loop.get("hydraulics", {})
+    if "dp_sutun_cpu" in hyd:
+        base["dp_budgets"]["sutun_max_dp_kpa"] = hyd["dp_sutun_cpu"]
+    if "dp_kemer_gpu" in hyd:
+        base["dp_budgets"]["kemer_max_dp_kpa"] = hyd["dp_kemer_gpu"]
+    if "dp_hazne_distro" in hyd:
+        base["dp_budgets"]["hazne_max_dp_kpa"] = hyd["dp_hazne_distro"]
+
+    clr = data.get("clearance", {})
+    if "hose_id" in clr:
+        base["hydraulics"]["tubing"]["id_mm"] = clr["hose_id"]
+
+    return base
 
 
 def darcy_friction_factor(re: np.ndarray, rel_roughness: float) -> np.ndarray:
@@ -299,13 +338,19 @@ def plot_operating_point(loop: dict[str, Any], out_path: Path) -> None:
         f"Design Ref\n({q_ref:.1f} L/min)\nMax Budget",
         f"Quiet Op Pt\n({op_quiet['q_lpm']:.2f} L/min)\nNominal",
     ]
+    fit = loop["hydraulics"]["fittings"]
+    tub = loop["hydraulics"]["tubing"]
+    n_str = int(val(fit["n_straight"]))
+    n_r90 = int(val(fit["n_rotary_90"]))
+    tub_len = float(val(tub["length_m"]))
+    tub_id = float(val(tub["id_mm"]))
     comps = [
         ("sutun", "Sütun CPU Block (#8)", "#e15759"),
         ("kemer", "Kemer GPU Block (#10)", "#f28e2b"),
-        ("fittings", "G1/4 Fittings (4 str + 4×90°)", "#edc948"),
+        ("fittings", f"G1/4 Fittings ({n_str} str + {n_r90}×90°)", "#edc948"),
         ("hazne", "Hazne Distro Channels (#7)", "#4e79a7"),
         ("radiator", "Alphacool ST30 280 Rad", "#59a14f"),
-        ("tubing", "EPDM Tubing (0.7 m, 10 mm ID)", "#b07aa1"),
+        ("tubing", f"EPDM Tubing ({tub_len:.2f} m, {tub_id:.0f} mm ID)", "#b07aa1"),
     ]
 
     x = np.arange(len(labels))
