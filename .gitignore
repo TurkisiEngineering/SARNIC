@@ -1,0 +1,10 @@
+# Vendor CAD is never committed (licence) - see CLAUDE.md
+_vendor/
+# Lead session state (local only)
+_lead/
+# NX / tooling scratch
+*.prt.bak
+*.log.tmp
+__pycache__/
+*.pyc
+_work/
