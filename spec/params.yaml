@@ -93,9 +93,9 @@ sheet:
       unit: ratio
       source: "https://sendcutsend.com/guidelines/laser-cutting/ (min web between cuts >= 1.0x sheet thickness)"
     vent_slot_width:
-      value: null  # TODO(#6) finalize perforation pattern geometry in Tonoz chassis design
+      value: 5.6
       unit: mm
-      source: "TBD (#6)"
+      source: "cad/nx/tonoz/build_tonoz.py (#6): 5.6 x 26.0 mm laser slots with 2.0 mm web achieving 68.71% OAR on Side B radiator intake"
     radiator_intake_oar_min:
       value: 0.60
       unit: ratio
@@ -464,17 +464,17 @@ loop:
 
   hydraulics:
     operating_flow:
-      value: 3.70
+      value: 3.59
       unit: L/min
-      source: "tools/loop_calc/loop_calc.py (#5 draft): DDC 4.2 PWM @ 3000 RPM nominal (3.25 L/min at worst-case budgets)"
+      source: "tools/loop_calc/loop_calc.py (#5 final, verified against #4 skeleton 0.85 m hoses & 10 fittings): DDC 4.2 PWM @ 3000 RPM nominal (3.17 L/min at worst-case budgets)"
     dp_total:
-      value: 17.54
+      value: 17.77
       unit: kPa
-      source: "tools/loop_calc/loop_calc.py (#5 draft): nominal system dP at 3.70 L/min (18.48 kPa at worst-case budgets)"
+      source: "tools/loop_calc/loop_calc.py (#5 final, verified against #4 skeleton 0.85 m hoses & 10 fittings): nominal system dP at 3.59 L/min (18.63 kPa at worst-case budgets)"
     dp_radiator:
-      value: 1.33
+      value: 1.25
       unit: kPa
-      source: "tools/loop_calc/loop_calc.py (#5 draft): Alphacool ST30 280 at 3.70 L/min (0.44 kPa at 2.0 L/min)"
+      source: "tools/loop_calc/loop_calc.py (#5 final, verified against #4 skeleton 0.85 m hoses & 10 fittings): Alphacool ST30 280 at 3.59 L/min (0.44 kPa at 2.0 L/min)"
     dp_sutun_cpu:
       value: 2.5
       unit: kPa
