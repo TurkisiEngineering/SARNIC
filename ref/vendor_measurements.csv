@@ -1,0 +1,20 @@
+ENV,category,filename,solids,dx_mm,dy_mm,dz_mm,xmin,ymin,zmin,xmax,ymax,zmax,scale_ok,notes
+ENV-01,cpu,cpu/Alphacool_13851_Apex1_LGA1700-1851_CPU_Cooler.stp,5,90.009,90.009,45.289,-45.005,-45.005,-17.485,45.004,45.005,27.805,true,mm scale OK
+ENV-01,cpu,cpu/Alphacool_13893_Apex1_AM5_CPU_Cooler.stp,1,86.0,100.0,46.1,-43.0,-50.0,-9.31,43.0,50.0,36.79,true,mm scale OK
+ENV-07,fan,fan/Alphacool_24853_Core_140mm_PWM_140x140x25.stp,2,140.0,140.0,25.0,-70.0,-70.0,-12.5,70.0,70.0,12.5,true,mm scale OK
+ENV-09,fitting,fitting/Alphacool_17198_HF_G1-4_plug.stp,1,18.0,9.5,18.0,-9.0,-4.75,-9.0,9.0,4.75,9.0,true,mm scale OK
+ENV-09,fitting,fitting/Alphacool_17230_Eiszapfen_13-10mm_90deg_rotary_G1-4.stp,1,35.003,35.503,20.006,-36.096,-26.806,-10.003,-1.093,8.697,10.003,true,mm scale OK
+ENV-09,fitting,fitting/Alphacool_17232_Eiszapfen_16-10mm_G1-4_straight.stp,2,27.0,22.1,22.1,0.0,-11.05,-11.05,27.0,11.05,11.05,true,mm scale OK
+ENV-09,fitting,fitting/Alphacool_17236_Eiszapfen_16-10mm_90deg_rotary_G1-4.stp,2,35.503,35.003,22.007,-37.097,-26.806,-11.003,-1.593,8.197,11.003,true,mm scale OK
+ENV-04,gpu,gpu/5070FE_REV2_BY_C4TALYST.STEP,95,258.28,133.786,40.612,-124.989,-77.401,-20.201,133.291,56.385,20.411,true,mm scale OK
+ENV-11,io,io/KiCad_USB_C_Receptacle_Amphenol_12401610E4-2A.step,39,9.2,10.5,4.18,-4.6,-5.23,-0.9,4.6,5.27,3.28,true,mm scale OK
+ENV-02,psu,psu/RetroBrik_sfx_power.step,1,125.0,100.0,63.5,0.0,-0.0,0.0,125.0,100.0,63.5,true,mm scale OK
+ENV-08,pump,pump/Alphacool_13867_Core_DDCzero_PWM.stp,3,134.573,103.732,24.2,-111.573,-23.0,-10.8,23.0,80.732,13.4,false,"max_dim=134.573mm outside expected [55, 120]mm"
+ENV-08,pump,pump/Alphacool_13991_Laing_DDC310.stp,1,62.1,62.0,28.1,-31.1,-31.0,-21.0,31.0,31.0,7.1,true,mm scale OK
+ENV-06,radiator,radiator/Alphacool_14197_NexXxoS_ST30_280mm.stp,1,144.0,30.0,316.0,-1.0,-1.0,-288.5,143.0,29.0,27.5,true,mm scale OK
+ENV-06,radiator,radiator/Alphacool_14280_NexXxoS_ST30_280mm_V2.stp,1,144.02,29.0,315.101,-72.01,-14.5,-9.1,72.01,14.5,306.001,true,mm scale OK
+ENV-05,riser,riser/R3335W/R3335W 20210102.step,420,138.078,87.397,13.571,1140.393,383.695,-2.571,1278.47,471.092,11.0,true,mm scale OK
+ENV-05,riser,riser/R3335W/R3335W-BK 20210102.step,433,238.163,116.507,152.272,1051.758,354.591,-30.006,1289.92,471.098,122.266,true,mm scale OK
+ENV-05,riser,riser/R3335W/R3335W-BK+3080ti 20210102.step,733,351.939,116.507,152.272,1051.758,354.591,-30.006,1403.697,471.098,122.266,true,mm scale OK
+ENV-05,riser,riser/R3335W/R3335W-LG2 20210102.step,430,162.063,87.397,35.501,1124.08,383.695,-24.5,1286.144,471.092,11.0,true,mm scale OK
+ENV-05,riser,riser/R3335W/R3335W-PA4 20210102.step,453,215.001,117.96,132.951,1097.145,353.132,-16.05,1312.145,471.092,116.9,true,mm scale OK
