@@ -28,6 +28,8 @@ before you start.
   also from a worktree. Git-ignored, never committed (licence). Categories: `board`, `psu`, `gpu`,
   `riser`, `radiator`, `fan`, `pump`, `fitting`, `power`, `io`, `storage`, `dimm`, `cpu`.
 - NX scratch: `_work/` inside your checkout (git-ignored).
+- Python for STEP/mesh analysis outside NX: system `python` has OCP + build123d + trimesh;
+  `C:\Users\marya\.venvs\cadgenbench\Scripts\python.exe` adds pyvista + open3d (renders).
 
 ## Rules (from #1, binding)
 1. Every dimension comes from `spec/params.yaml`. A new value is added there first, with units and a
