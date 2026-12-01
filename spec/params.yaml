@@ -431,9 +431,9 @@ gpu:
       unit: mm
       source: "decision (#2); conservative twin-ax shielded PCIe 4.0 riser cable bend radius (verify against chosen vendor riser in #3)"
     length:
-      value: null  # TODO(#4) determine riser cable length from layout skeleton assembly
+      value: 180.0
       unit: mm
-      source: "TBD (#4)"
+      source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): 180-deg double-reverse U-bend under Spine bottom cutout (Z=20 mm)"
 
 # ==============================================================================
 # 5. LIQUID LOOP — RADIATOR, FANS, DDC PUMP, FITTINGS, THERMAL/HYDRAULIC
@@ -722,30 +722,30 @@ clearance:
     source: "decision (#2): minimum gap between 140 mm fan frame and perforated side shell to prevent blade buzz"
 
 # ==============================================================================
-# 8. CASE ENVELOPE (FILLED BY ISSUE #4)
+# 8. CASE ENVELOPE (LOCKED BY ISSUE #4 SKELETON ASSEMBLY)
 # ==============================================================================
 envelope:
   outer_width:
-    value: null  # TODO(#4) set from layout / packaging skeleton assembly
+    value: 183.5
     unit: mm
-    source: "TBD (#4)"
+    source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): 74.0 (Ch A) + 1.5 (Spine) + 105.0 (Ch B) + 2*1.5 (Shells)"
   outer_depth:
-    value: null  # TODO(#4) set from layout / packaging skeleton assembly
+    value: 379.0
     unit: mm
-    source: "TBD (#4)"
+    source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): 376.0 internal + 2*1.5 end plates"
   outer_height:
-    value: null  # TODO(#4) set from layout / packaging skeleton assembly
+    value: 235.0
     unit: mm
-    source: "TBD (#4)"
+    source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): 232.0 internal + 2*1.5 top/bottom shells (247.0 mm with 12 mm feet)"
   volume_l:
-    value: null  # TODO(#4) compute outer_width * outer_depth * outer_height / 1e6
+    value: 16.34
     unit: L
-    source: "TBD (#4)"
+    source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): 183.5 * 379.0 * 235.0 / 1e6 = 16.343 L"
   chamber_a_width:
-    value: null  # TODO(#4) board + Sütun + PSU chamber internal width
+    value: 74.0
     unit: mm
-    source: "TBD (#4)"
+    source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): Mini-ITX + Sütun + rotary90 + SFX-L PSU (6.5 mm fan gap to Shell A)"
   chamber_b_width:
-    value: null  # TODO(#4) GPU + Kemer + ST30 280 radiator + 140 mm fan chamber internal width
+    value: 105.0
     unit: mm
-    source: "TBD (#4)"
+    source: "cad/nx/asm/SRN-S1-ASM-000_skeleton.prt (#4): 4 mm spine gap + 20.32 mm Kemer + 20 mm exhaust plenum + 30 mm ST30 280 + 25 mm fans + 5.68 mm intake gap"
