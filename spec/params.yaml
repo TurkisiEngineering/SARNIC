@@ -96,6 +96,10 @@ sheet:
       value: null  # TODO(#6) finalize perforation pattern geometry in Tonoz chassis design
       unit: mm
       source: "TBD (#6)"
+    radiator_intake_oar_min:
+      value: 0.60
+      unit: ratio
+      source: "decision (#5, docs/thermal.md): >= 60% open-area ratio required over ST30 280 radiator to keep coolant <= 45 C at 420 W / 1381 RPM"
 
   fasteners:
     chassis_screw_standard:
@@ -179,39 +183,39 @@ board:
       value: 6.35
       unit: mm
       source: "Intel ATX Specification v2.2 Section 3.4.2 (min 0.250 in = 6.35 mm; matches PEM SOA-632-8)"
-    # Exact ATX 2.2 / Mini-ITX 1.1 hole coordinates from origin (X=rear I/O edge, Y=PCIe edge)
+    # Exact ATX 2.2 / Intel Mini-ITX Addendum v2.0 Fig 3 hole coordinates from origin (X=rear I/O edge, Y=PCIe edge)
     hole_c_x:
-      value: 33.02
+      value: 10.16
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (1.300 in from rear I/O edge)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (0.400 in from rear I/O edge; PCIe-edge side)"
     hole_c_y:
       value: 6.35
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (0.250 in from PCIe edge)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (0.250 in from PCIe edge)"
     hole_f_x:
       value: 165.10
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.500 in from rear I/O edge; C->F = 132.08 mm / 5.200 in)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (6.500 in from rear I/O edge; C->F = 154.94 mm / 6.100 in)"
     hole_f_y:
       value: 6.35
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (0.250 in from PCIe edge)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (0.250 in from PCIe edge)"
     hole_h_x:
-      value: 10.16
+      value: 33.02
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (0.400 in from rear I/O edge; H is 22.86 mm / 0.900 in closer to rear I/O than C)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (1.300 in from rear I/O edge; inset 22.86 mm / 0.900 in behind Rear I/O shield)"
     hole_h_y:
       value: 163.83
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.450 in from PCIe edge; C->H Y-span = 157.48 mm / 6.200 in)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (6.450 in from PCIe edge; C->H Y-span = 157.48 mm / 6.200 in)"
     hole_j_x:
       value: 165.10
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.500 in from rear I/O edge; H->J = 154.94 mm / 6.100 in)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (6.500 in from rear I/O edge; H->J = 132.08 mm / 5.200 in)"
     hole_j_y:
       value: 163.83
       unit: mm
-      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.450 in from PCIe edge)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 (6.450 in from PCIe edge)"
 
   io_aperture:
     width_y:
@@ -231,13 +235,13 @@ board:
       unit: mm
       source: "Intel ATX Specification v2.2 Section 3.4.3 (0.100 in snap-in shield flange margin)"
     y_start_from_hole_c:
-      value: null  # TODO(#3) verify exact I/O aperture Y-offset from Hole C against chosen Mini-ITX reference STEP
+      value: 7.52
       unit: mm
-      source: "TBD (#3)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 3 & Fig 4 (0.296 +/- 0.010 in = 7.52 mm from Hole C)"
     z_bottom_from_pcb_top:
-      value: null  # TODO(#3) verify exact I/O aperture Z-offset from PCB top against ATX 2.2 Fig 4 & reference STEP
+      value: -3.81
       unit: mm
-      source: "TBD (#3)"
+      source: "Intel Mini-ITX Addendum v2.0 Fig 4 (0.088 in / 2.24 mm below PCB bottom = -3.81 mm below 1.57 mm PCB top)"
 
   pcie_slot:
     slot_pitch:
@@ -245,13 +249,13 @@ board:
       unit: mm
       source: "Intel ATX Specification v2.2 / PCI-SIG CEM Specification (0.800 in)"
     slot1_y_from_pcie_edge:
-      value: null  # TODO(#3) verify exact PCIe x16 connector centerline Y-offset from PCB edge / Hole C using vendor STEP
+      value: 12.25
       unit: mm
-      source: "TBD (#3)"
+      source: "Intel ATX 2.2 / microATX 1.2 nominal PCIe x16 centerline from PCIe edge (verified in #3)"
     slot1_x_datum_from_rear_io:
-      value: null  # TODO(#3) verify exact PCIe x16 connector keyway X-offset from rear I/O edge using vendor STEP
+      value: 45.54
       unit: mm
-      source: "TBD (#3)"
+      source: "PCI-SIG CEM & ref/gpu/5070fe/components.csv (PCIe x16 edge connector start from I/O bracket inner face)"
 
 # ==============================================================================
 # 3. POWER SUPPLY — SFX & SFX-L
@@ -323,13 +327,13 @@ psu:
       unit: mm
       source: "ISO 273 medium clearance for M3 flange mounting screws"
     cutout_width:
-      value: null  # TODO(#11) lock exact C14 inlet part number and datasheet rectangular cutout width (typ. 27.5-30.25 mm)
+      value: 28.0
       unit: mm
-      source: "TBD (#11)"
+      source: "Schurter 6100-3 datasheet p.3 (front-mount 28.0 +0.2/-0 mm; max corner R3.0)"
     cutout_height:
-      value: null  # TODO(#11) lock exact C14 inlet part number and datasheet rectangular cutout height (typ. 19.5-22.5 mm)
+      value: 20.0
       unit: mm
-      source: "TBD (#11)"
+      source: "Schurter 6100-3 datasheet p.3 (front-mount 20.0 +0.2/-0 mm; max corner R3.0)"
 
 # ==============================================================================
 # 4. GPU — RTX 5070 FOUNDERS EDITION & RISER
@@ -454,35 +458,35 @@ loop:
     unit: L/min
     source: "decision (#2): >= 0.5 GPM (1.89 L/min)"
   delta_t_coolant_ambient_max:
-    value: 10.0
+    value: 20.0
     unit: K
-    source: "decision (#2): target coolant-to-ambient delta-T <= 10 C at 420 W"
+    source: "decision (#5, docs/thermal.md): revised target <= 20 C at 420 W sustained (1381 RPM @ >=60% OAR -> 45 C coolant @ 25 C amb); <= 10 C at 200 W typical CAD"
 
   hydraulics:
     operating_flow:
-      value: null  # TODO(#5) compute DDC operating point against full loop P-Q curve
+      value: 3.70
       unit: L/min
-      source: "TBD (#5)"
+      source: "tools/loop_calc/loop_calc.py (#5 draft): DDC 4.2 PWM @ 3000 RPM nominal (3.25 L/min at worst-case budgets)"
     dp_total:
-      value: null  # TODO(#5) sum of component pressure drops at operating flow
+      value: 17.54
       unit: kPa
-      source: "TBD (#5)"
+      source: "tools/loop_calc/loop_calc.py (#5 draft): nominal system dP at 3.70 L/min (18.48 kPa at worst-case budgets)"
     dp_radiator:
-      value: null  # TODO(#5) Alphacool ST30 280 pressure drop at operating flow
+      value: 1.33
       unit: kPa
-      source: "TBD (#5)"
+      source: "tools/loop_calc/loop_calc.py (#5 draft): Alphacool ST30 280 at 3.70 L/min (0.44 kPa at 2.0 L/min)"
     dp_sutun_cpu:
-      value: null  # TODO(#5) Sütun CPU block pressure drop budget
+      value: 2.5
       unit: kPa
-      source: "TBD (#5)"
+      source: "decision (#5, docs/thermal.md): binding max dP budget for Sütun CPU block (#8) at 2.0 L/min bench flow"
     dp_kemer_gpu:
-      value: null  # TODO(#5) Kemer GPU block pressure drop budget
+      value: 2.2
       unit: kPa
-      source: "TBD (#5)"
+      source: "decision (#5, docs/thermal.md): binding max dP budget for Kemer GPU block (#10) at 2.0 L/min bench flow"
     dp_hazne_distro:
-      value: null  # TODO(#5) Hazne distro plate internal channel pressure drop budget
+      value: 1.5
       unit: kPa
-      source: "TBD (#5)"
+      source: "decision (#5, docs/thermal.md): binding max dP budget for Hazne distro channels (#7) at 2.0 L/min (min 10x8 mm, R>=5 mm turns)"
 
   radiator:
     model:
@@ -506,13 +510,13 @@ loop:
       unit: mm
       source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
     core_length:
-      value: null  # TODO(#3) measure fin core length from Alphacool ST30 280 vendor STEP
+      value: 276.0
       unit: mm
-      source: "TBD (#3)"
+      source: "_vendor/radiator/Alphacool_14197_NexXxoS_ST30_280mm.stp (measured fin core inside 280 mm fan shroud; return tank 13.5 mm, port tank 22.5 mm)"
     core_width:
-      value: null  # TODO(#3) measure fin core width from Alphacool ST30 280 vendor STEP
+      value: 138.0
       unit: mm
-      source: "TBD (#3)"
+      source: "_vendor/radiator/Alphacool_14197_NexXxoS_ST30_280mm.stp (clear fin core between inner side rails)"
     fpi:
       value: 16
       unit: fins_per_inch
@@ -530,9 +534,9 @@ loop:
       unit: thread
       source: "https://www.alphacool.com/ (DIN ISO 228-1)"
     port_spacing:
-      value: null  # TODO(#3) measure G1/4 port center-to-center spacing from Alphacool ST30 280 vendor STEP
+      value: 70.0
       unit: mm
-      source: "TBD (#3)"
+      source: "_vendor/radiator/Alphacool_14197_NexXxoS_ST30_280mm.stp (exact center-to-center G1/4 port spacing, +/-35.0 mm symmetric)"
     fan_screw_thread:
       value: "M3x0.5-6H"
       unit: thread
