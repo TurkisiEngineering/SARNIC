@@ -1,0 +1,747 @@
+# SARNIÇ S1 (SRN-S1) — Master Parameter Specification
+# Single source of truth for all CAD models, journals, and analysis scripts.
+#
+# Rules (binding, from Issue #1 & CLAUDE.md):
+#   1. Every leaf parameter MUST be a mapping with keys: value, unit, source.
+#   2. Unknown / TBD values MUST have `value: null` and a `# TODO(#n)` comment — never invent numbers.
+#   3. Units are millimeters (mm) for length unless explicitly noted in `unit`.
+#   4. Validate with: python tools/params.py --check
+
+meta:
+  project: SARNIÇ S1
+  code: SRN-S1
+  revision: "0.1.0"
+  units: mm
+  last_updated: "2026-12-01"
+  schema_version: "1.0"
+
+# ==============================================================================
+# 1. SHEET METAL & FASTENERS (TONOZ)
+# Reference service baseline: SendCutSend 5052-H32 Aluminium bending guidelines
+# https://sendcutsend.com/guidelines/bending/
+# https://sendcutsend.com/materials/5052-aluminum/
+# ==============================================================================
+sheet:
+  material_default:
+    value: AL5052-H32
+    unit: enum
+    source: "decision (#1, #2)"
+  material_alt:
+    value: SGCC
+    unit: enum
+    source: "decision (#2)"
+
+  thickness_primary:
+    value: 1.5
+    unit: mm
+    source: "decision (#2); closest SendCutSend gauge 0.063 in (1.60 mm)"
+  thickness_secondary:
+    value: 1.2
+    unit: mm
+    source: "decision (#2); closest SendCutSend gauge 0.050 in (1.27 mm)"
+
+  bend:
+    # Based on SendCutSend 5052-H32 0.063 in (1.60 mm) & 0.050 in (1.27 mm) press-brake tooling
+    inner_radius_primary:
+      value: 1.5
+      unit: mm
+      source: "https://sendcutsend.com/materials/5052-aluminum/ (1xT conservative; SCS 0.063 in effective R=0.035 in / 0.89 mm, 1.5 mm safe across EU/TR/US shops)"
+    inner_radius_secondary:
+      value: 1.2
+      unit: mm
+      source: "https://sendcutsend.com/materials/5052-aluminum/ (1xT conservative; SCS 0.050 in effective R=0.028 in / 0.71 mm)"
+    k_factor:
+      value: 0.42
+      unit: ratio
+      source: "https://sendcutsend.com/bending-calculator/ (5052-H32 0.063 in / 0.050 in K-factor 0.42)"
+    v_die_width:
+      value: 12.0
+      unit: mm
+      source: "https://sendcutsend.com/materials/5052-aluminum/ (0.472 in = 11.99 mm V-die opening)"
+    min_flange_primary:
+      value: 8.0
+      unit: mm
+      source: "https://sendcutsend.com/guidelines/bending/ (0.063 in min formed flange 0.303 in = 7.70 mm, rounded up to 8.0 mm)"
+    min_flange_secondary:
+      value: 7.5
+      unit: mm
+      source: "https://sendcutsend.com/guidelines/bending/ (0.050 in min formed flange ~0.290 in = 7.37 mm, rounded up to 7.5 mm)"
+    min_hole_to_bend_primary:
+      value: 7.5
+      unit: mm
+      source: "https://sendcutsend.com/guidelines/bending/ (half V-die width 6.0 mm + thickness 1.5 mm = 7.5 mm to avoid distortion)"
+    min_hole_to_bend_secondary:
+      value: 7.2
+      unit: mm
+      source: "https://sendcutsend.com/guidelines/bending/ (half V-die width 6.0 mm + thickness 1.2 mm = 7.2 mm)"
+    relief_width:
+      value: 1.5
+      unit: mm
+      source: "https://sendcutsend.com/guidelines/bending/ (min >= 1xT for primary 1.5 mm sheet)"
+    relief_depth:
+      value: 3.0
+      unit: mm
+      source: "https://sendcutsend.com/guidelines/bending/ (inner_radius 1.5 mm + thickness 1.5 mm = 3.0 mm)"
+
+  perforation:
+    min_hole_dia_factor:
+      value: 1.0
+      unit: ratio
+      source: "https://sendcutsend.com/guidelines/laser-cutting/ (min laser feature >= 1.0x sheet thickness; >= 1.5 mm on 1.5 mm AL5052)"
+    min_web_factor:
+      value: 1.0
+      unit: ratio
+      source: "https://sendcutsend.com/guidelines/laser-cutting/ (min web between cuts >= 1.0x sheet thickness)"
+    vent_slot_width:
+      value: null  # TODO(#6) finalize perforation pattern geometry in Tonoz chassis design
+      unit: mm
+      source: "TBD (#6)"
+
+  fasteners:
+    chassis_screw_standard:
+      value: "ISO 7380-1 M3"
+      unit: spec
+      source: "decision (#2); ISO 7380-1 button head socket screw"
+    chassis_screw_clearance_dia:
+      value: 3.4
+      unit: mm
+      source: "ISO 273 medium series clearance hole for M3"
+    pem_nut_m3_part:
+      value: "CLA-M3-1"
+      unit: part_number
+      source: "https://www.pemnet.com/ (PEM CL Bulletin: CLA aluminum self-clinching nut, M3x0.5, min sheet 1.0 mm; alt stainless CLS-M3-1)"
+    pem_nut_m3_hole_dia:
+      value: 4.22
+      unit: mm
+      source: "https://www.pemnet.com/ (PEM CL Bulletin: mounting hole 4.22 mm +0.08/-0.00 mm)"
+    pem_standoff_mobo_part:
+      value: "SOA-632-8"
+      unit: part_number
+      source: "https://www.pemnet.com/ (PEM SO Bulletin: SOA aluminum thru-threaded standoff, #6-32 UNC, length 0.250 in = 6.35 mm, min sheet 1.0 mm; alt steel SO-632-8)"
+    pem_standoff_mobo_hole_dia:
+      value: 5.41
+      unit: mm
+      source: "https://www.pemnet.com/ (PEM SO Bulletin: #6-32 standoff mounting hole 0.213 in = 5.41 mm +0.08/-0.00 mm)"
+    pem_stud_m3_part:
+      value: "FHA-M3-8"
+      unit: part_number
+      source: "https://www.pemnet.com/ (PEM FH Bulletin: FHA aluminum flush-head stud, M3x0.5, 8 mm length, min sheet 1.0 mm)"
+    pem_stud_m3_hole_dia:
+      value: 3.0
+      unit: mm
+      source: "https://www.pemnet.com/ (PEM FH Bulletin: M3 stud mounting hole 3.00 mm +0.08/-0.00 mm)"
+
+# ==============================================================================
+# 2. MOTHERBOARD — MINI-ITX
+# Coordinate convention (viewed from component side):
+#   Origin (0, 0) = corner at Rear I/O edge (X=0) and PCIe slot edge (Y=0)
+#   +X = Rear I/O edge toward Front edge (0 .. 170 mm)
+#   +Y = PCIe slot edge toward RAM/opposite edge (0 .. 170 mm)
+#   +Z = Upward from PCB top surface
+# Reference: Intel ATX Specification v2.2 (Section 2.2, Fig 1) & VIA Mini-ITX v1.1
+# ==============================================================================
+board:
+  form_factor:
+    value: "Mini-ITX"
+    unit: spec
+    source: "decision (#1); VIA Mini-ITX Mainboard Specification v1.1"
+  width_x:
+    value: 170.0
+    unit: mm
+    source: "VIA Mini-ITX Mainboard Specification v1.1 Section 2.1"
+  depth_y:
+    value: 170.0
+    unit: mm
+    source: "VIA Mini-ITX Mainboard Specification v1.1 Section 2.1"
+  pcb_thickness:
+    value: 1.6
+    unit: mm
+    source: "Intel ATX Specification v2.2 Section 3.4 (nominal 1.57 mm / 0.062 in)"
+  dimm_slots:
+    value: 2
+    unit: count
+    source: "decision (#1); Mini-ITX standard"
+
+  mounting_holes:
+    thread:
+      value: "6-32 UNC"
+      unit: thread
+      source: "Intel ATX Specification v2.2 Section 3.4.2"
+    pcb_hole_dia:
+      value: 3.96
+      unit: mm
+      source: "Intel ATX Specification v2.2 Section 2.2 (0.156 in = 3.96 mm)"
+    keepout_dia:
+      value: 7.62
+      unit: mm
+      source: "Intel ATX Specification v2.2 Section 2.2 (0.300 in = 7.62 mm)"
+    standoff_height:
+      value: 6.35
+      unit: mm
+      source: "Intel ATX Specification v2.2 Section 3.4.2 (min 0.250 in = 6.35 mm; matches PEM SOA-632-8)"
+    # Exact ATX 2.2 / Mini-ITX 1.1 hole coordinates from origin (X=rear I/O edge, Y=PCIe edge)
+    hole_c_x:
+      value: 33.02
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (1.300 in from rear I/O edge)"
+    hole_c_y:
+      value: 6.35
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (0.250 in from PCIe edge)"
+    hole_f_x:
+      value: 165.10
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.500 in from rear I/O edge; C->F = 132.08 mm / 5.200 in)"
+    hole_f_y:
+      value: 6.35
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (0.250 in from PCIe edge)"
+    hole_h_x:
+      value: 10.16
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (0.400 in from rear I/O edge; H is 22.86 mm / 0.900 in closer to rear I/O than C)"
+    hole_h_y:
+      value: 163.83
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.450 in from PCIe edge; C->H Y-span = 157.48 mm / 6.200 in)"
+    hole_j_x:
+      value: 165.10
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.500 in from rear I/O edge; H->J = 154.94 mm / 6.100 in)"
+    hole_j_y:
+      value: 163.83
+      unit: mm
+      source: "Intel ATX Specification v2.2 Fig 1 / VIA Mini-ITX v1.1 (6.450 in from PCIe edge)"
+
+  io_aperture:
+    width_y:
+      value: 158.75
+      unit: mm
+      source: "Intel ATX Specification v2.2 Section 3.4.3 (6.250 in)"
+    height_z:
+      value: 44.45
+      unit: mm
+      source: "Intel ATX Specification v2.2 Section 3.4.3 (1.750 in)"
+    tolerance:
+      value: 0.20
+      unit: mm
+      source: "Intel ATX Specification v2.2 Section 3.4.3 (+/- 0.20 mm)"
+    perimeter_keepout:
+      value: 2.54
+      unit: mm
+      source: "Intel ATX Specification v2.2 Section 3.4.3 (0.100 in snap-in shield flange margin)"
+    y_start_from_hole_c:
+      value: null  # TODO(#3) verify exact I/O aperture Y-offset from Hole C against chosen Mini-ITX reference STEP
+      unit: mm
+      source: "TBD (#3)"
+    z_bottom_from_pcb_top:
+      value: null  # TODO(#3) verify exact I/O aperture Z-offset from PCB top against ATX 2.2 Fig 4 & reference STEP
+      unit: mm
+      source: "TBD (#3)"
+
+  pcie_slot:
+    slot_pitch:
+      value: 20.32
+      unit: mm
+      source: "Intel ATX Specification v2.2 / PCI-SIG CEM Specification (0.800 in)"
+    slot1_y_from_pcie_edge:
+      value: null  # TODO(#3) verify exact PCIe x16 connector centerline Y-offset from PCB edge / Hole C using vendor STEP
+      unit: mm
+      source: "TBD (#3)"
+    slot1_x_datum_from_rear_io:
+      value: null  # TODO(#3) verify exact PCIe x16 connector keyway X-offset from rear I/O edge using vendor STEP
+      unit: mm
+      source: "TBD (#3)"
+
+# ==============================================================================
+# 3. POWER SUPPLY — SFX & SFX-L
+# Reference: Intel SFX12V Power Supply Design Guide v3.42 / ATX 3.0
+# ==============================================================================
+psu:
+  width:
+    value: 125.0
+    unit: mm
+    source: "Intel SFX12V Power Supply Design Guide (125.0 mm nominal)"
+  height:
+    value: 63.5
+    unit: mm
+    source: "Intel SFX12V Power Supply Design Guide (63.5 mm nominal)"
+  length_sfx:
+    value: 100.0
+    unit: mm
+    source: "Intel SFX12V Power Supply Design Guide (100.0 mm standard SFX)"
+  length_sfx_l:
+    value: 130.0
+    unit: mm
+    source: "decision (#1); SFX-L de-facto standard (125-130 mm, 130 mm worst-case envelope)"
+  power_min:
+    value: 750
+    unit: W
+    source: "decision (#1)"
+  power_max:
+    value: 850
+    unit: W
+    source: "decision (#1)"
+  fan_face:
+    value: "top_125x100_or_125x130_face"
+    unit: enum
+    source: "Intel SFX12V Power Supply Design Guide (top-mount fan intake face; faces perforated outer shell)"
+
+  mounting:
+    screw_count:
+      value: 4
+      unit: count
+      source: "Intel SFX12V Power Supply Design Guide (4x perimeter holes on 125x63.5 mm rear face)"
+    thread:
+      value: "6-32 UNC"
+      unit: thread
+      source: "Intel SFX12V Power Supply Design Guide (#6-32 UNC-2B)"
+    edge_offset:
+      value: 6.0
+      unit: mm
+      source: "Intel SFX12V Power Supply Design Guide (6.0 mm nominal from outer edges)"
+    horizontal_span:
+      value: 113.0
+      unit: mm
+      source: "Intel SFX12V Power Supply Design Guide (125.0 - 2*6.0 = 113.0 mm)"
+    vertical_span:
+      value: 51.5
+      unit: mm
+      source: "Intel SFX12V Power Supply Design Guide (63.5 - 2*6.0 = 51.5 mm)"
+
+  iec_c14_inlet:
+    standard:
+      value: "IEC 60320 C14"
+      unit: spec
+      source: "IEC 60320-1; panel-mount flange screw-mount inlet"
+    screw_pitch:
+      value: 40.0
+      unit: mm
+      source: "IEC 60320 C14 flange-mount standard (40.0 mm center-to-center, e.g. Bulgin PX0580 / Schurter)"
+    screw_hole_dia:
+      value: 3.4
+      unit: mm
+      source: "ISO 273 medium clearance for M3 flange mounting screws"
+    cutout_width:
+      value: null  # TODO(#11) lock exact C14 inlet part number and datasheet rectangular cutout width (typ. 27.5-30.25 mm)
+      unit: mm
+      source: "TBD (#11)"
+    cutout_height:
+      value: null  # TODO(#11) lock exact C14 inlet part number and datasheet rectangular cutout height (typ. 19.5-22.5 mm)
+      unit: mm
+      source: "TBD (#11)"
+
+# ==============================================================================
+# 4. GPU — RTX 5070 FOUNDERS EDITION & RISER
+# Reference: NVIDIA RTX 5070 FE specs, PCI-SIG CEM, C4TALYST community STEP (unverified)
+# ==============================================================================
+gpu:
+  model:
+    value: "NVIDIA GeForce RTX 5070 Founders Edition"
+    unit: spec
+    source: "decision (#1)"
+  ref_step_file:
+    value: "_vendor/gpu/5070FE_REV2_BY_C4TALYST.STEP"
+    unit: path
+    source: "decision (CLAUDE.md, 2026-12-01); community STEP (C4TALYST), unverified until #9"
+  tgp:
+    value: 250
+    unit: W
+    source: "decision (#1); NVIDIA RTX 5070 FE specification"
+  air_cooled_length:
+    value: 242.0
+    unit: mm
+    source: "decision (#1); NVIDIA RTX 5070 FE specification"
+  air_cooled_height:
+    value: 112.0
+    unit: mm
+    source: "decision (#1); NVIDIA RTX 5070 FE specification"
+  air_cooled_thickness:
+    value: 40.0
+    unit: mm
+    source: "decision (#1); NVIDIA RTX 5070 FE specification (2-slot)"
+  water_cooled_target_slots:
+    value: 1
+    unit: count
+    source: "decision (#1); target 1-slot custom block (Kemer)"
+  water_cooled_max_thickness:
+    value: 20.32
+    unit: mm
+    source: "PCI-SIG CEM Specification (1-slot pitch = 0.800 in = 20.32 mm)"
+
+  pcb:
+    length:
+      value: null  # TODO(#9) measure from physical RTX 5070 FE PCB scan (or extract unverified value from C4TALYST STEP in #3)
+      unit: mm
+      source: "TBD (#9)"
+    height:
+      value: null  # TODO(#9) measure from physical RTX 5070 FE PCB scan
+      unit: mm
+      source: "TBD (#9)"
+    thickness:
+      value: null  # TODO(#9) measure from physical RTX 5070 FE PCB scan
+      unit: mm
+      source: "TBD (#9)"
+    die_center_x:
+      value: null  # TODO(#9) measure GPU die center relative to PCIe bracket datum
+      unit: mm
+      source: "TBD (#9)"
+    die_center_y:
+      value: null  # TODO(#9) measure GPU die center relative to PCIe edge connector datum
+      unit: mm
+      source: "TBD (#9)"
+    max_component_height_front:
+      value: null  # TODO(#9) measure tallest front-side component (VRM/chokes/capacitors)
+      unit: mm
+      source: "TBD (#9)"
+    max_component_height_back:
+      value: null  # TODO(#9) measure tallest back-side SMD component for backplate clearance
+      unit: mm
+      source: "TBD (#9)"
+
+  bracket:
+    slot_pitch:
+      value: 20.32
+      unit: mm
+      source: "PCI-SIG PCI Express CEM Specification (0.800 in)"
+    full_height_length:
+      value: 120.02
+      unit: mm
+      source: "PCI-SIG PCI Express CEM Specification (4.725 in = 120.02 mm)"
+    width_single_slot:
+      value: 18.42
+      unit: mm
+      source: "PCI-SIG PCI Express CEM Specification (0.725 in = 18.42 mm)"
+    screw_thread:
+      value: "6-32 UNC"
+      unit: thread
+      source: "Intel ATX Specification v2.2 / PCI-SIG CEM Specification"
+
+  riser:
+    interface:
+      value: "PCIe 4.0 x16"
+      unit: spec
+      source: "decision (#1)"
+    min_bend_radius:
+      value: 10.0
+      unit: mm
+      source: "decision (#2); conservative twin-ax shielded PCIe 4.0 riser cable bend radius (verify against chosen vendor riser in #3)"
+    length:
+      value: null  # TODO(#4) determine riser cable length from layout skeleton assembly
+      unit: mm
+      source: "TBD (#4)"
+
+# ==============================================================================
+# 5. LIQUID LOOP — RADIATOR, FANS, DDC PUMP, FITTINGS, THERMAL/HYDRAULIC
+# Wetted materials: copper / brass / nickel / cast PMMA / POM / EPDM-FKM ONLY.
+# ZERO aluminium in loop!
+# ==============================================================================
+loop:
+  design_heat_total:
+    value: 420
+    unit: W
+    source: "decision (#1): 250 W GPU + 170 W CPU"
+  design_heat_gpu:
+    value: 250
+    unit: W
+    source: "decision (#1)"
+  design_heat_cpu:
+    value: 170
+    unit: W
+    source: "decision (#1)"
+  flow_target_min:
+    value: 1.9
+    unit: L/min
+    source: "decision (#2): >= 0.5 GPM (1.89 L/min)"
+  delta_t_coolant_ambient_max:
+    value: 10.0
+    unit: K
+    source: "decision (#2): target coolant-to-ambient delta-T <= 10 C at 420 W"
+
+  hydraulics:
+    operating_flow:
+      value: null  # TODO(#5) compute DDC operating point against full loop P-Q curve
+      unit: L/min
+      source: "TBD (#5)"
+    dp_total:
+      value: null  # TODO(#5) sum of component pressure drops at operating flow
+      unit: kPa
+      source: "TBD (#5)"
+    dp_radiator:
+      value: null  # TODO(#5) Alphacool ST30 280 pressure drop at operating flow
+      unit: kPa
+      source: "TBD (#5)"
+    dp_sutun_cpu:
+      value: null  # TODO(#5) Sütun CPU block pressure drop budget
+      unit: kPa
+      source: "TBD (#5)"
+    dp_kemer_gpu:
+      value: null  # TODO(#5) Kemer GPU block pressure drop budget
+      unit: kPa
+      source: "TBD (#5)"
+    dp_hazne_distro:
+      value: null  # TODO(#5) Hazne distro plate internal channel pressure drop budget
+      unit: kPa
+      source: "TBD (#5)"
+
+  radiator:
+    model:
+      value: "Alphacool NexXxoS ST30 Full Copper 280mm"
+      unit: spec
+      source: "decision (CLAUDE.md, 2026-12-01); Alphacool Art. 14197"
+    article_number:
+      value: "14197"
+      unit: part_number
+      source: "https://www.alphacool.com/ (Alphacool NexXxoS ST30 Full Copper 280mm)"
+    outer_length:
+      value: 316.0
+      unit: mm
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet; verify exact rev length 297 vs 316 mm from vendor STEP in #3)"
+    outer_width:
+      value: 144.0
+      unit: mm
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
+    outer_thickness:
+      value: 30.0
+      unit: mm
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
+    core_length:
+      value: null  # TODO(#3) measure fin core length from Alphacool ST30 280 vendor STEP
+      unit: mm
+      source: "TBD (#3)"
+    core_width:
+      value: null  # TODO(#3) measure fin core width from Alphacool ST30 280 vendor STEP
+      unit: mm
+      source: "TBD (#3)"
+    fpi:
+      value: 16
+      unit: fins_per_inch
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
+    channels:
+      value: 14
+      unit: count
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
+    port_count:
+      value: 2
+      unit: count
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
+    port_thread:
+      value: "G1/4 BSPP"
+      unit: thread
+      source: "https://www.alphacool.com/ (DIN ISO 228-1)"
+    port_spacing:
+      value: null  # TODO(#3) measure G1/4 port center-to-center spacing from Alphacool ST30 280 vendor STEP
+      unit: mm
+      source: "TBD (#3)"
+    fan_screw_thread:
+      value: "M3x0.5-6H"
+      unit: thread
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
+    fan_screw_max_depth:
+      value: 5.0
+      unit: mm
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet: max 5 mm penetration into radiator)"
+    pressure_test:
+      value: 0.8
+      unit: bar
+      source: "https://www.alphacool.com/ (Art. 14197 datasheet)"
+
+  fans:
+    count:
+      value: 2
+      unit: count
+      source: "decision (#1)"
+    size:
+      value: 140.0
+      unit: mm
+      source: "decision (#1); standard 140 mm square frame"
+    thickness:
+      value: 25.0
+      unit: mm
+      source: "decision (#1); standard 25 mm fan frame"
+    mounting_hole_spacing:
+      value: 124.5
+      unit: mm
+      source: "standard 140 mm PC fan mounting pitch (124.5 mm center-to-center)"
+    fan_to_fan_pitch:
+      value: 140.0
+      unit: mm
+      source: "standard 280 mm radiator dual-140 mm fan pitch (15.5 mm hole-to-hole gap between adjacent fans)"
+    mounting_hole_dia:
+      value: 4.3
+      unit: mm
+      source: "standard 140 mm PC fan frame mounting hole"
+
+  pump:
+    model:
+      value: "Laing / Xylem DDC"
+      unit: spec
+      source: "decision (#1)"
+    body_width:
+      value: 62.0
+      unit: mm
+      source: "Laing/Xylem DDC mechanical specification (62 x 62 mm footprint)"
+    body_depth:
+      value: 62.0
+      unit: mm
+      source: "Laing/Xylem DDC mechanical specification (62 x 62 mm footprint)"
+    body_height:
+      value: 38.0
+      unit: mm
+      source: "Laing/Xylem DDC mechanical specification (bare motor housing without top, ~38 mm; verify exact rev in #3)"
+    mounting_hole_spacing:
+      value: 50.0
+      unit: mm
+      source: "Laing/Xylem DDC mechanical specification (50 x 50 mm 4-bolt pattern)"
+    mounting_screw:
+      value: "M4"
+      unit: thread
+      source: "Laing/Xylem DDC mechanical specification (4x M4)"
+
+  g14_thread:
+    standard:
+      value: "ISO 228-1 G1/4"
+      unit: spec
+      source: "ISO 228-1:2000 (BSPP parallel pipe thread)"
+    major_dia:
+      value: 13.157
+      unit: mm
+      source: "ISO 228-1:2000 Table 1 (G1/4 major diameter d = 13.157 mm)"
+    pitch:
+      value: 1.337
+      unit: mm
+      source: "ISO 228-1:2000 Table 1 (19 TPI = 1.337 mm pitch)"
+    tap_drill_dia:
+      value: 11.8
+      unit: mm
+      source: "ISO 228-1:2000 (minor diameter D1 = 11.445 mm; standard tap drill 11.8 mm)"
+    min_thread_depth:
+      value: 5.5
+      unit: mm
+      source: "decision (#2); accommodates standard 4.5-5.0 mm G1/4 water-cooling fitting threads with lead-in"
+    oring_seal_face_od_min:
+      value: 20.0
+      unit: mm
+      source: "decision (#2); flat counterbore/boss diameter >= 20 mm for standard G1/4 compression fitting O-ring"
+
+# ==============================================================================
+# 6. CPU SOCKETS — AMD AM5 & INTEL LGA1851 (SÜTUN)
+# ==============================================================================
+cpu:
+  am5:
+    hole_spacing_x:
+      value: 90.0
+      unit: mm
+      source: "AMD Socket AM5 Thermal & Mechanical Design Guide (54 x 90 mm, AM4-compatible)"
+    hole_spacing_y:
+      value: 54.0
+      unit: mm
+      source: "AMD Socket AM5 Thermal & Mechanical Design Guide (54 x 90 mm)"
+    backplate_thread:
+      value: "6-32 UNC"
+      unit: thread
+      source: "AMD Socket AM5 Thermal & Mechanical Design Guide (integrated SAM backplate, #6-32 UNC)"
+    package_width:
+      value: 40.0
+      unit: mm
+      source: "AMD Socket AM5 Mechanical Specification (40 x 40 mm package)"
+    package_length:
+      value: 40.0
+      unit: mm
+      source: "AMD Socket AM5 Mechanical Specification (40 x 40 mm package)"
+    ihs_footprint:
+      value: 37.5
+      unit: mm
+      source: "AMD Socket AM5 Mechanical Specification (octagonal IHS nominal 37.5 x 37.5 mm)"
+    ihs_z_height_nominal:
+      value: 7.98
+      unit: mm
+      source: "AMD Socket AM5 Mechanical Specification (PCB top to IHS top, 7.98 mm +/- 0.6 mm)"
+
+  lga1851:
+    hole_spacing_x:
+      value: 78.0
+      unit: mm
+      source: "Intel LGA1851 / LGA1700 Thermal Mechanical Specification (78 x 78 mm square; NOT 75x75 legacy LGA1200)"
+    hole_spacing_y:
+      value: 78.0
+      unit: mm
+      source: "Intel LGA1851 / LGA1700 Thermal Mechanical Specification (78 x 78 mm square)"
+    package_width:
+      value: 37.5
+      unit: mm
+      source: "Intel LGA1851 / LGA1700 Mechanical Specification (37.5 x 45.0 mm package)"
+    package_length:
+      value: 45.0
+      unit: mm
+      source: "Intel LGA1851 / LGA1700 Mechanical Specification (37.5 x 45.0 mm package)"
+    ihs_z_height_min:
+      value: 6.53
+      unit: mm
+      source: "Intel LGA1851 / LGA1700 Thermal Mechanical Specification (PCB top to IHS top Z-stack min)"
+    ihs_z_height_max:
+      value: 7.49
+      unit: mm
+      source: "Intel LGA1851 / LGA1700 Thermal Mechanical Specification (PCB top to IHS top Z-stack max)"
+
+# ==============================================================================
+# 7. CLEARANCES, HOSE & CABLE BEND ZONES
+# ==============================================================================
+clearance:
+  rigid_min:
+    value: 2.0
+    unit: mm
+    source: "decision (#2): global minimum nominal clearance between non-mating rigid parts"
+  hose_od:
+    value: 13.0
+    unit: mm
+    source: "decision (#2): default 13/10 mm EPDM tubing (16/10 mm alt pending #4/#5)"
+  hose_id:
+    value: 10.0
+    unit: mm
+    source: "decision (#2): default 13/10 mm EPDM tubing"
+  hose_min_bend_radius:
+    value: 45.0
+    unit: mm
+    source: "decision (#2): conservative kink-free centerline bend radius for 13/10 mm EPDM tubing"
+  cable_12v_2x6_straight_min:
+    value: 35.0
+    unit: mm
+    source: "Intel ATX 3.1 / PCI-SIG CEM 12V-2x6 connector guideline (min 35 mm straight clearance before bend)"
+  cable_psu_harness_zone:
+    value: 30.0
+    unit: mm
+    source: "decision (#2): minimum clearance zone at modular PSU connector face for 24-pin / EPS / 12V-2x6 breakout"
+  radiator_fan_intake_gap_min:
+    value: 2.0
+    unit: mm
+    source: "decision (#2): minimum gap between 140 mm fan frame and perforated side shell to prevent blade buzz"
+
+# ==============================================================================
+# 8. CASE ENVELOPE (FILLED BY ISSUE #4)
+# ==============================================================================
+envelope:
+  outer_width:
+    value: null  # TODO(#4) set from layout / packaging skeleton assembly
+    unit: mm
+    source: "TBD (#4)"
+  outer_depth:
+    value: null  # TODO(#4) set from layout / packaging skeleton assembly
+    unit: mm
+    source: "TBD (#4)"
+  outer_height:
+    value: null  # TODO(#4) set from layout / packaging skeleton assembly
+    unit: mm
+    source: "TBD (#4)"
+  volume_l:
+    value: null  # TODO(#4) compute outer_width * outer_depth * outer_height / 1e6
+    unit: L
+    source: "TBD (#4)"
+  chamber_a_width:
+    value: null  # TODO(#4) board + Sütun + PSU chamber internal width
+    unit: mm
+    source: "TBD (#4)"
+  chamber_b_width:
+    value: null  # TODO(#4) GPU + Kemer + ST30 280 radiator + 140 mm fan chamber internal width
+    unit: mm
+    source: "TBD (#4)"
